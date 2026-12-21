@@ -40,7 +40,8 @@ export function getGroupPlacementStyle(service: ToastGroupService, placement: Pl
     display: "flex",
     flexDirection: "column",
     "--gap": `${gap}px`,
-    "--first-height": `${heights[0]?.height || 0}px`,
+    // Keep siblings at their natural height until the first toast is measured.
+    "--first-height": heights[0] ? `${heights[0].height}px` : "auto",
     "--viewport-offset-left": computedOffset.left,
     "--viewport-offset-right": computedOffset.right,
     "--viewport-offset-top": computedOffset.top,

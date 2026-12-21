@@ -5,6 +5,7 @@ import { VanillaMachine } from "@zag-js/vanilla"
 import { groupMachine } from "../src/toast-group.machine"
 import { machine } from "../src/toast.machine"
 import { createToastStore } from "../src/toast.store"
+import { getGroupPlacementStyle } from "../src/toast.utils"
 
 const TOAST_HEIGHT = 50
 const GAP = 16
@@ -79,6 +80,21 @@ function leave(group: any) {
 }
 
 describe("@zag-js/toast stack layout", () => {
+  test("does not collapse overlapping toasts before the first measurement", async () => {
+    const placement = "bottom-end"
+    const store = createToastStore({ placement, overlap: true })
+    const group = new VanillaMachine(groupMachine, { id: "group", store })
+    services.push(group)
+    group.start()
+
+    store.create({ title: "Not yet measured", duration: Infinity })
+    await flush()
+    expect(getGroupPlacementStyle(group.service, placement)["--first-height"]).toBe("auto")
+
+    group.service.context.set("heights", [{ id: "toast", height: TOAST_HEIGHT }])
+    expect(getGroupPlacementStyle(group.service, placement)["--first-height"]).toBe("50px")
+  })
+
   test("lays out the stack by height and gap", async () => {
     const { toasts } = await renderStack(3)
 
