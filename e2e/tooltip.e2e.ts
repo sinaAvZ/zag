@@ -55,6 +55,52 @@ test.describe("tooltip", () => {
     await I.dontSeeContent("tip-1")
   })
 
+  test("keeps a focused tooltip dismissed until the pointer leaves the trigger", async ({ page }) => {
+    await I.focusPage()
+    await I.pressKey("Tab")
+    await I.seeContent("tip-1")
+
+    const trigger = page.getByTestId("tip-1-trigger")
+    await trigger.hover({ position: { x: 4, y: 4 } })
+    await I.pressKey("Escape")
+    await I.dontSeeContent("tip-1")
+
+    // A movement inside the same trigger is not a new hover after Escape.
+    await trigger.hover({ position: { x: 8, y: 4 } })
+    await I.wait(1000)
+    await I.dontSeeContent("tip-1")
+
+    await I.hoverOutside()
+    await I.hoverTrigger("tip-1")
+    await I.seeContent("tip-1")
+  })
+
+  test("keeps a hovered tooltip dismissed while moving on the trigger", async ({ page }) => {
+    await I.hoverTrigger("tip-1")
+    await I.seeContent("tip-1")
+    await I.pressKey("Escape")
+    await I.dontSeeContent("tip-1")
+
+    await page.getByTestId("tip-1-trigger").hover({ position: { x: 4, y: 4 } })
+    await I.wait(1000)
+    await I.dontSeeContent("tip-1")
+
+    await I.hoverOutside()
+    await I.hoverTrigger("tip-1")
+    await I.seeContent("tip-1")
+  })
+
+  test("allows a fresh hover after dismissing a keyboard-only tooltip", async () => {
+    await I.focusPage()
+    await I.pressKey("Tab")
+    await I.seeContent("tip-1")
+    await I.pressKey("Escape")
+    await I.dontSeeContent("tip-1")
+
+    await I.hoverTrigger("tip-1")
+    await I.seeContent("tip-1")
+  })
+
   test("closes on esc press", async () => {
     await I.focusPage()
     await I.pressKey("Tab")

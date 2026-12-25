@@ -173,6 +173,10 @@ export const machine = createMachine<TooltipSchema>({
       effects: ["trackEscapeKey", "trackScroll", "trackPointerlockChange", "trackPositioning"],
       entry: ["setGlobalId"],
       on: {
+        "pointer.move": {
+          guard: not("hasPointerMoveOpened"),
+          actions: ["setPointerMoveOpened"],
+        },
         "controlled.close": {
           target: "closed",
         },
